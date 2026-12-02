@@ -1,6 +1,6 @@
 {
-  "name": "Замер",
-  "short_name": "Замер",
+  "name": "Замер (ТЕСТ)",
+  "short_name": "Замер Т",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",
