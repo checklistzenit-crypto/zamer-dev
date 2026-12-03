@@ -12,425 +12,107 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-
-body{
-  margin:0 auto; max-width:480px; background:#000; color:#fff;
-  padding: calc(env(safe-area-inset-top) + 70px) 16px 220px;
-  font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-
-.form-container {
-  min-height: auto; /* Убрали жесткую высоту, так как кнопки теперь фиксированы */
-  margin-top: 50px;
-}
-
-/* Убираем индивидуальные отступы, чтобы сетка была ровной */
-#krsFields, #zlsFields, #chlFields {
-  margin-top: 0;  
-}
-
-/* Таймеры */
-.disp{
-  font-size:72px; text-align:center; color:#fff; font-variant-numeric:tabular-nums; 
-  line-height:1.1; margin-top:8px; font-weight:400;
-  transition: font-size 0.3s ease; 
-}
-
-/* Таймер круга */
-.disp-lap{ 
-  font-size:28px; text-align:right; color:#fff; font-variant-numeric:tabular-nums; 
-  line-height:1.1; margin: 0; font-weight:300; 
-  flex: 1;
-}
-/* Стили для строки круга */
-.lap-item {
-  display: flex; 
-  justify-content: space-between; 
-  align-items: center;
-  visibility: hidden; 
-  padding: 4px 8px;
-  background: #111111;
-  border-radius: 8px;
-  cursor: pointer;
-  user-select: none;
-}
-/* Иконка паузы/плей */
-.lap-icon {
-  font-size: 16px;
-  color: #555;
-  margin-left: 8px;
-  width: 20px;
-  text-align: center;
-}
-.lap-icon.active {
-  color: #00c8ff;
-}
-
-/* Верхние табы */
-.tabs{
-  position:fixed; top:0; left:0; right:0; max-width:480px; margin:0 auto;
-  display:flex; z-index:10; padding:4px; background:#222; border-radius:999px;
-  width:92%; box-sizing:border-box; 
-  margin-top:calc(env(safe-area-inset-top) + 8px);
-}
-
-.tab{
-  flex:1; padding:12px; background:#082626; color:#fff; border:0; border-radius:999px;
-  font-size:16px; font-family:inherit; font-weight:normal; text-align:center; transition:0.2s;
-}
-
-/* Цвета активных вкладок */
-.tab.on.krs { background:#255010; }
-.tab.on.zls { background:#003c61; }
-.tab.on.chl { background:#4a0018; } /* Черно-бордовый по ТЗ */
-
-/* Анимация мигания */
-@keyframes pulseTabBright {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.6); } /* +60% яркости */
-}
-
-/* Применяем анимацию и задаем базовый цвет активной вкладки для мигающих табов */
-.tab.running:not(.on) {
-  animation: pulseTabBright 2.5s infinite ease-in-out;
-}
-.tab.krs.running:not(.on) { background-color: #255010; }
-.tab.zls.running:not(.on) { background-color: #003c61; }
-.tab.chl.running:not(.on) { background-color: #4a0018; }
-  
-/* Плашка блокировки */
+body{margin:0 auto;max-width:480px;background:#000;color:#fff;padding:calc(env(safe-area-inset-top) + 70px) 16px 220px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.form-container{min-height:auto;margin-top:50px}
+#krsFields,#zlsFields,#chlFields{margin-top:0}
+.disp{font-size:72px;text-align:center;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:8px;font-weight:400;transition:font-size 0.3s ease}
+.disp-lap{font-size:28px;text-align:right;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1;margin:0;font-weight:300;flex:1}
+.lap-item{display:flex;justify-content:space-between;align-items:center;visibility:hidden;padding:4px 8px;background:#111111;border-radius:8px;cursor:pointer;user-select:none}
+.lap-icon{font-size:16px;color:#555;margin-left:8px;width:20px;text-align:center}
+.lap-icon.active{color:#00c8ff}
+.tabs{position:fixed;top:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;z-index:10;padding:4px;background:#222;border-radius:999px;width:92%;box-sizing:border-box;margin-top:calc(env(safe-area-inset-top) + 8px)}
+.tab{flex:1;padding:12px;background:#082626;color:#fff;border:0;border-radius:999px;font-size:16px;font-family:inherit;font-weight:normal;text-align:center;transition:0.2s}
+.tab.on.krs{background:#255010}
+.tab.on.zls{background:#003c61}
+.tab.on.chl{background:#4a0018}
+.tab.on.admin{background:#4a2d00}
+@keyframes pulseTabBright{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6)}}
+.tab.running:not(.on){animation:pulseTabBright 2.5s infinite ease-in-out}
+.tab.krs.running:not(.on){background-color:#255010}
+.tab.zls.running:not(.on){background-color:#003c61}
+.tab.chl.running:not(.on){background-color:#4a0018}
 #lockBar{display:none;background:#590d0b;color:#fff;text-align:center;padding:10px;border-radius:8px;margin-bottom:12px;font-size:14px}
-
-/* Сетка 2х2 */
-.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;}
-
-/* Подписи */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .row-label{font-size:12px;margin:0 0 6px 4px;color:#aaa;text-align:left;display:block}
-
-/* Поля ввода */
-input,textarea{
-  background:#333333; color:#fff; border:0; border-radius:8px;
-  padding:12px; font-size:16px; font-family:inherit; text-align:center;
-  width:100%; box-sizing:border-box; 
-  height:42px; 
-}
-textarea{text-align:left; resize:none; height:50px; min-height:50px; padding:10px 12px;}
+input,textarea{background:#333333;color:#fff;border:0;border-radius:8px;padding:12px;font-size:16px;font-family:inherit;text-align:center;width:100%;box-sizing:border-box;height:42px}
+textarea{text-align:left;resize:none;height:50px;min-height:50px;padding:10px 12px}
 input.err{background:#590d0b}
-
-/* Переключатели (Контур, Осмотр) - Мини-табы */
-.toggles{
-  display:flex; background:#222; border-radius:999px; padding:3px; 
-  height:42px; 
-  box-sizing:border-box
-}
-.tg{
-  flex:1; background:#082626; color:#fff; border:0; border-radius:999px;
-  font-size:12px; font-weight:normal; text-align:center; font-family:inherit;
-  transition:0.2s; padding:0; display:flex; align-items:center; justify-content:center;
-}
+.toggles{display:flex;background:#222;border-radius:999px;padding:3px;height:42px;box-sizing:border-box}
+.tg{flex:1;background:#082626;color:#fff;border:0;border-radius:999px;font-size:12px;font-weight:normal;text-align:center;font-family:inherit;transition:0.2s;padding:0;display:flex;align-items:center;justify-content:center}
 .tg.on{background:#255010}
-
-/* Чеки (Печать/Выдача) - для ЗЛС и ЧЛ */
-#zlsFields .toggles, #chlFields .toggles { 
-  background: transparent; 
-  padding: 0; 
-  gap: 8px; 
-  height: auto; 
-  display: flex; /* Гарантируем flex-контейнер */
-}
-
-#zlsFields .tg, #chlFields .tg { 
-  background: #222; 
-  border-radius: 8px; 
-  height: 42px; /* Оставляем высоту как у полей ввода */
-  padding: 0; /* УБРАЛИ padding: 10px, из-за которого текст ехал вниз */
-  display: flex; 
-  align-items: center; 
-  justify-content: center;
-  line-height: 1; /* Убираем смещение текста вниз */
-} 
-
-#zlsFields .tg.on { background: #003c61; } /* Синий ЗЛС */
-#chlFields .tg.on { background: #4a0018; } /* Бордовый ЧЛ */
-
-/* КНОПКИ ДЕЙСТВИЙ */
-.btns{
-  position: fixed;
-  /* Опустили кнопки максимально низко, оставив только место под текст статуса */
-  bottom: calc(env(safe-area-inset-bottom) + 0px); 
-  left: 0; right: 0;
-  max-width: 480px;
-  margin: 0 auto;
-  width: calc(100% - 32px);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  z-index: 10;
-}
-
-.btn{
-  padding:20px 6px; border:0; border-radius:999px; font-size:22px;
-  font-family:inherit; font-weight:500; letter-spacing:0.5px;
-  transition: transform 0.1s ease, opacity 0.1s ease;
-}
+#zlsFields .toggles,#chlFields .toggles{background:transparent;padding:0;gap:8px;height:auto;display:flex}
+#zlsFields .tg,#chlFields .tg{background:#222;border-radius:8px;height:42px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1}
+#zlsFields .tg.on{background:#003c61}
+#chlFields .tg.on{background:#4a0018}
+.btns{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 0px);left:0;right:0;max-width:480px;margin:0 auto;width:calc(100% - 32px);display:grid;grid-template-columns:1fr 1fr;gap:12px;z-index:10}
+.btn{padding:20px 6px;border:0;border-radius:999px;font-size:22px;font-family:inherit;font-weight:500;letter-spacing:0.5px;transition:transform 0.1s ease,opacity 0.1s ease}
 #bStart{background:#132914;color:#0f0}
 #bLap{background:#1e2b32;color:#00c8ff}
 #bExport{background:#262626;color:#fff}
 #bStop{background:#2c122a;color:#ff01ed}
-
-.btn:active, .tab:active, .tg:active {
-  transform: scale(0.95);
-  opacity: 0.8;
-}
-
-/* Плашка статуса */
-#status{
-  position: fixed;
-  /* Прижали к самому низу экрана (под кнопками) */
-  bottom: calc(env(safe-area-inset-bottom) - 12px); 
-  left: 0; right: 0;
-  max-width: 480px;
-  margin: 0 auto;
-  text-align: center;
-  color: #8a8a8a;
-  font-size: 9px;
-  z-index: 10;
-  pointer-events: none;
-}
-
-/* Сетка для 6 кругов */
-.laps-container {
-  display: grid; 
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  max-height: 0; 
-  opacity: 0;
-  overflow: hidden;
-  margin: 0;
-  transition: max-height 0.3s ease, opacity 0.3s ease, margin 0.3s ease;
-  position: relative;
-  z-index: 5;
-}
-
-.laps-container.active {
-  max-height: 140px; /* Раскрываем */
-  opacity: 1;
-  margin-top: 10px;
-  margin-bottom: 10px;
-}
-
-.form-container {
-  min-height: auto; 
-  margin-top: 50px;
-  transition: margin-top 0.3s ease; /* Плавно меняем отступ */
-}
-
-.form-container.with-laps {
-  margin-top: 17px;
-}
-
-.lap-label {
-  font-size: 13px;
-  color: #aaa;
-}
-/* Таймеры кругов */
-.disp-lap { 
-  font-size: 28px; 
-  text-align: right; 
-  color: #fff; 
-  font-variant-numeric: tabular-nums; 
-  font-weight: 300; 
-}
-
-/* Главный таймер, если есть круги */
-.disp.shrink { font-size: 48px; }
-
-/* Блокировка альбомного режима */
-@media screen and (orientation: landscape) {
-  body::before {
-    content: "Пожалуйста, поверните устройство вертикально (портретный режим)";
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    width: 100vw; height: 100vh;
-    background: #000;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: 30px;
-    padding: 20px;
-    z-index: 99999; /* Поверх всех элементов */
-  }
-}
-  
-/* Подсказки */
+.btn:active,.tab:active,.tg:active{transform:scale(0.95);opacity:0.8}
+#status{position:fixed;bottom:calc(env(safe-area-inset-bottom) - 12px);left:0;right:0;max-width:480px;margin:0 auto;text-align:center;color:#8a8a8a;font-size:9px;z-index:10;pointer-events:none}
+.laps-container{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-height:0;opacity:0;overflow:hidden;margin:0;transition:max-height 0.3s ease,opacity 0.3s ease,margin 0.3s ease;position:relative;z-index:5}
+.laps-container.active{max-height:140px;opacity:1;margin-top:10px;margin-bottom:10px}
+.form-container{min-height:auto;margin-top:50px;transition:margin-top 0.3s ease}
+.form-container.with-laps{margin-top:17px}
+.lap-label{font-size:13px;color:#aaa}
+.disp-lap{font-size:28px;text-align:right;color:#fff;font-variant-numeric:tabular-nums;font-weight:300}
+.disp.shrink{font-size:48px}
+@media screen and (orientation:landscape){body::before{content:"Пожалуйста, поверните устройство вертикально (портретный режим)";position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;padding:20px;z-index:99999}}
 .hint{display:none;color:#ff6b6b;font-size:11px;margin-top:4px}
-.suggest {
-  display: none; /* Скрыт по умолчанию */
-  position: absolute;
-  top: 100%; /* Появляется ровно под полем ввода */
-  left: 0;
-  right: 0;
-  z-index: 100; /* Поверх всех элементов */
-  background: #222;
-  max-height: 150px;
-  overflow-y: auto;
-  border-radius: 6px;
-  margin-top: 4px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.8); /* Добавили тень, чтобы выделялся */
-}
-.suggest div {
-  background: #262626;
-  padding: 10px;
-  text-align: center;
-  border-bottom: 1px solid #000;
-  color: #fff;
-}
-/* Стили для элементов списка с бейджем */
-.suggest-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 15px;
-  background: #262626;
-  border-bottom: 1px solid #000;
-  color: #fff;
-  cursor: pointer;
-}
-.suggest-item:last-child {
-  border-bottom: none;
-}
-.suggest-bib {
-  font-size: 16px;
-}
-.suggest-count {
-  background: #444; /* Темно-серый фон */
-  color: #fff;
-  font-size: 12px;
-  font-weight: bold;
-  padding: 2px 8px;
-  border-radius: 12px; /* Круглая форма */
-  min-width: 24px;
-  text-align: center;
-}  
-/* Модальное окно */
-.modal-overlay {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.8); z-index: 100;
-  display: none; opacity: 0; transition: opacity 0.3s ease;
-}
-.modal-overlay.active { display: block; opacity: 1; }
-
-.modal-window {
-  position: fixed; bottom: 0; left: 0; right: 0;
-  max-width: 480px; margin: 0 auto;
-  background: #1c1c1c; color: #fff;
-  border-radius: 16px 16px 0 0;
-  padding: 20px 16px calc(env(safe-area-inset-bottom) + 20px);
-  z-index: 101;
-  transform: translateY(100%); 
-  transition: transform 0.3s ease, visibility 0.3s;
-  visibility: hidden; /* Жестко скрываем */
-  pointer-events: none;
-  max-height: 85vh; display: flex; flex-direction: column;
-}
-
-.modal-window.active { 
-  transform: translateY(0); 
-  visibility: visible;
-  pointer-events: auto;
-}
-
-  .modal-close {
-  position: absolute; 
-  top: 12px; 
-  right: 12px;
-  background: #333; 
-  color: #fff; 
-  border: 0; 
-  border-radius: 50%;
-  width: 36px; 
-  height: 36px; 
-  min-width: 36px; 
-  min-height: 36px; /* Жестко фиксируем размеры */
-  padding: 0; /* Убираем внутренние отступы, которые растягивают кнопку */
-  font-size: 16px; 
-  display: flex; 
-  align-items: center; 
-  justify-content: center;
-  cursor: pointer; 
-  z-index: 102;
-}
-  
-/* НОВОЕ: Цвета активных тоглов внутри модалки */
-.modal-tg.zls.on { background: #003c61; }
-.modal-tg.chl.on { background: #4a0018; }
-  
-.modal-window h2 { margin: 0 0 16px 0; font-size: 18px; text-align: center; }
-.modal-content { overflow-y: auto; margin-bottom: 16px; flex: 1; }
-.modal-lap-block {
-  background: #262626; border-radius: 8px; padding: 12px;
-  margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px;
-}
-.modal-lap-header { display: flex; justify-content: space-between; font-weight: normal; color: #aaa; }
-.modal-lap-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.modal-lap-inputs input { 
-  height: 36px; 
-  font-size: 14px; 
-  text-align: left; /* Выравнивание по левому краю для всех полей */
-  padding-left: 10px; 
-}
-.modal-lap-block input[type="text"] {
-  text-align: left;
-  height: 36px;
-  padding-left: 10px;
-}  
-#btnConfirmExport { width: 100%; font-size: 18px; padding: 16px; background: #132914; color: #0f0; }
-
-/* Экран пароля */
-.auth-overlay {
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background: #000; z-index: 9999;
-  display: none; /* Скрыт по умолчанию */
-  align-items: center; justify-content: center;
-  padding: 20px;
-}
-.auth-box {
-  background: #1c1c1c; padding: 30px 20px; border-radius: 16px;
-  width: 100%; max-width: 320px; text-align: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-}
-.auth-box h2 { margin-top: 0; margin-bottom: 10px; font-size: 22px; }
-#authPasswordInput {
-  font-size: 32px; text-align: center; letter-spacing: 8px;
-  height: 60px; border-radius: 12px;
-}  
-.auth-logo {
-  display: block;
-  margin: 12px auto 15px;
-  width: 150px;
-  height: 150px;
-  object-fit: contain;
-}
-.label-two-lines {
-  min-height: 28px; /* Резервирует место под 2 строки */
-  display: flex;
-  align-items: flex-end;
-}  
+.suggest{display:none;position:absolute;top:100%;left:0;right:0;z-index:100;background:#222;max-height:150px;overflow-y:auto;border-radius:6px;margin-top:4px;box-shadow:0 4px 10px rgba(0,0,0,0.8)}
+.suggest div{background:#262626;padding:10px;text-align:center;border-bottom:1px solid #000;color:#fff}
+.suggest-item{display:flex;justify-content:space-between;align-items:center;padding:10px 15px;background:#262626;border-bottom:1px solid #000;color:#fff;cursor:pointer}
+.suggest-item:last-child{border-bottom:none}
+.suggest-bib{font-size:16px}
+.suggest-count{background:#444;color:#fff;font-size:12px;font-weight:bold;padding:2px 8px;border-radius:12px;min-width:24px;text-align:center}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:100;display:none;opacity:0;transition:opacity 0.3s ease}
+.modal-overlay.active{display:block;opacity:1}
+.modal-window{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#1c1c1c;color:#fff;border-radius:16px 16px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom) + 20px);z-index:101;transform:translateY(100%);transition:transform 0.3s ease,visibility 0.3s;visibility:hidden;pointer-events:none;max-height:85vh;display:flex;flex-direction:column}
+.modal-window.active{transform:translateY(0);visibility:visible;pointer-events:auto}
+.modal-close{position:absolute;top:12px;right:12px;background:#333;color:#fff;border:0;border-radius:50%;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:102}
+.modal-tg.zls.on{background:#003c61}
+.modal-tg.chl.on{background:#4a0018}
+.modal-window h2{margin:0 0 16px 0;font-size:18px;text-align:center}
+.modal-content{overflow-y:auto;margin-bottom:16px;flex:1}
+.modal-lap-block{background:#262626;border-radius:8px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.modal-lap-header{display:flex;justify-content:space-between;font-weight:normal;color:#aaa}
+.modal-lap-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal-lap-inputs input{height:36px;font-size:14px;text-align:left;padding-left:10px}
+.modal-lap-block input[type="text"]{text-align:left;height:36px;padding-left:10px}
+#btnConfirmExport{width:100%;font-size:18px;padding:16px;background:#132914;color:#0f0}
+.auth-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}
+.auth-box{background:#1c1c1c;padding:30px 20px;border-radius:16px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.8)}
+.auth-box h2{margin-top:0;margin-bottom:10px;font-size:22px}
+#authPasswordInput{font-size:32px;text-align:center;letter-spacing:8px;height:60px;border-radius:12px}
+#adminPasswordInput{font-size:32px;text-align:center;letter-spacing:8px;height:60px;border-radius:12px}
+.auth-logo{display:block;margin:12px auto 15px;width:150px;height:150px;object-fit:contain}
+.label-two-lines{min-height:28px;display:flex;align-items:flex-end}
 </style>
 </head>
 <body>
 
-<!-- Экран ввода пароля -->
+<!-- Экран ввода пароля оператора -->
 <div id="authOverlay" class="auth-overlay">
   <div class="auth-box">
     <h2>Введите пароль</h2>
     <p style="color:#aaa; font-size:14px; margin-bottom:20px;">Запросите код у администратора</p>
     <input type="number" id="authPasswordInput" inputmode="numeric" maxlength="6" placeholder="******">
-    <button class="btn" onclick="checkAuthPassword()" style="background:#003c61; color:#fff; width:100%; margin-top:15px;">ВОЙТИ</button>
+    <button class="btn" id="authLoginBtn" onmousedown="startAuthLongPress(event)" onmouseup="endAuthLongPress()" onmouseleave="endAuthLongPress()" ontouchstart="startAuthLongPress(event)" ontouchend="endAuthLongPress()" onclick="handleAuthClick(event)" style="background:#003c61; color:#fff; width:100%; margin-top:15px;">ВОЙТИ</button>
     <img src="logo.png" alt="Логотип" class="auth-logo">
     <div id="authError" style="color:#ff6b6b; margin-top:15px; font-size:14px; display:none;">Неверный пароль</div>
+  </div>
+</div>
+
+<!-- Экран ввода админ-пароля -->
+<div id="adminAuthOverlay" class="auth-overlay">
+  <div class="auth-box">
+    <h2>Введите админ-пароль</h2>
+    <p style="color:#aaa; font-size:14px; margin-bottom:20px;">Только для администратора</p>
+    <input type="number" id="adminPasswordInput" inputmode="numeric" maxlength="8" placeholder="********">
+    <button class="btn" onclick="checkAdminPassword()" style="background:#003c61; color:#fff; width:100%; margin-top:15px;">ВОЙТИ</button>
+    <div id="adminAuthError" style="color:#ff6b6b; margin-top:15px; font-size:14px; display:none;">Неверный пароль</div>
   </div>
 </div>
 
@@ -446,49 +128,34 @@ window.onerror = function (msg, src, line) {
   <button class="tab on krs" id="tabKrs" onclick="handleTabClick('krs')">КРС</button>
   <button class="tab zls" id="tabZls" onclick="handleTabClick('zls')">ЗЛС</button>
   <button class="tab chl" id="tabChl" onclick="handleTabClick('chl')">ЧЛ</button>
+  <button class="tab admin" id="tabAdmin" onclick="handleTabClick('admin')" style="display: none;">АДМИН</button>
 </div>
 
 <div id="lockBar">Записи заблокированы администратором</div>
 
-<!-- Делаем главный таймер кликабельным для паузы -->
 <div id="main" class="disp" ontouchstart="handleTouchStart(event)" ontouchend="handleMainTap(event)" onclick="handleMainTap(event)">0:00.00</div>
-<div class="form-container">  
-  
-<!-- Контейнер для 6 кругов -->
-<div id="lapsContainer" class="laps-container">
-  <div class="lap-item" id="lapBox1" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 0)" onclick="handleLapTap(event, 0)">
-    <span class="lap-label" id="lapLabel1">Круг 1</span>
-    <span id="lapDisp1" class="disp-lap">0:00.0</span>
-    <span class="lap-icon" id="lapIcon1">⏸</span>
+<div class="form-container">
+  <div id="lapsContainer" class="laps-container">
+    <div class="lap-item" id="lapBox1" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 0)" onclick="handleLapTap(event, 0)">
+      <span class="lap-label" id="lapLabel1">Круг 1</span><span id="lapDisp1" class="disp-lap">0:00.0</span><span class="lap-icon" id="lapIcon1">⏸</span>
+    </div>
+    <div class="lap-item" id="lapBox2" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 1)" onclick="handleLapTap(event, 1)">
+      <span class="lap-label" id="lapLabel2">Круг 2</span><span id="lapDisp2" class="disp-lap">0:00.0</span><span class="lap-icon" id="lapIcon2">⏸</span>
+    </div>
+    <div class="lap-item" id="lapBox3" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 2)" onclick="handleLapTap(event, 2)">
+      <span class="lap-label" id="lapLabel3">Круг 3</span><span id="lapDisp3" class="disp-lap">0:00.0</span><span class="lap-icon" id="lapIcon3">⏸</span>
+    </div>
+    <div class="lap-item" id="lapBox4" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 3)" onclick="handleLapTap(event, 3)">
+      <span class="lap-label" id="lapLabel4">Круг 4</span><span id="lapDisp4" class="disp-lap">0:00.0</span><span class="lap-icon" id="lapIcon4">⏸</span>
+    </div>
+    <div class="lap-item" id="lapBox5" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 4)" onclick="handleLapTap(event, 4)">
+      <span class="lap-label" id="lapLabel5">Круг 5</span><span id="lapDisp5" class="disp-lap">0:00.0</span><span class="lap-icon" id="lapIcon5">⏸</span>
+    </div>
+    <div class="lap-item" id="lapBox6" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 5)" onclick="handleLapTap(event, 5)">
+      <span class="lap-label" id="lapLabel6">Круг 6</span><span id="lapDisp6" class="disp-lap">0:00.0</span><span class="lap-icon" id="lapIcon6">⏸</span>
+    </div>
   </div>
-  <div class="lap-item" id="lapBox2" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 1)" onclick="handleLapTap(event, 1)">
-    <span class="lap-label" id="lapLabel2">Круг 2</span>
-    <span id="lapDisp2" class="disp-lap">0:00.0</span>
-    <span class="lap-icon" id="lapIcon2">⏸</span>
-  </div>
-  <div class="lap-item" id="lapBox3" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 2)" onclick="handleLapTap(event, 2)">
-    <span class="lap-label" id="lapLabel3">Круг 3</span>
-    <span id="lapDisp3" class="disp-lap">0:00.0</span>
-    <span class="lap-icon" id="lapIcon3">⏸</span>
-  </div>
-  <div class="lap-item" id="lapBox4" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 3)" onclick="handleLapTap(event, 3)">
-    <span class="lap-label" id="lapLabel4">Круг 4</span>
-    <span id="lapDisp4" class="disp-lap">0:00.0</span>
-    <span class="lap-icon" id="lapIcon4">⏸</span>
-  </div>
-  <div class="lap-item" id="lapBox5" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 4)" onclick="handleLapTap(event, 4)">
-    <span class="lap-label" id="lapLabel5">Круг 5</span>
-    <span id="lapDisp5" class="disp-lap">0:00.0</span>
-    <span class="lap-icon" id="lapIcon5">⏸</span>
-  </div>
-  <div class="lap-item" id="lapBox6" ontouchstart="handleTouchStart(event)" ontouchend="handleLapTap(event, 5)" onclick="handleLapTap(event, 5)">
-    <span class="lap-label" id="lapLabel6">Круг 6</span>
-    <span id="lapDisp6" class="disp-lap">0:00.0</span>
-    <span class="lap-icon" id="lapIcon6">⏸</span>
-  </div>
-</div>
-  
-<!-- ================= ВКЛАДКА КРС ================= -->
+
   <div id="krsFields">
     <div class="grid-2">
       <div>
@@ -496,14 +163,12 @@ window.onerror = function (msg, src, line) {
         <input id="entry" inputmode="numeric" maxlength="17" oninput="entryInput()">
         <div class="hint" id="entryHint">Номера нет в списке!</div>
       </div>
-       <div style="position: relative;">
+      <div style="position: relative;">
         <div class="row-label">Номер манишки</div>
         <input id="bib" inputmode="numeric" maxlength="4" oninput="digits(this,4); bibInput()" onfocus="showBibs()">
-        <!-- ВОТ ЭТА СТРОКА: -->
         <div id="bibList" class="suggest"></div>
       </div>
     </div>
-
     <div class="grid-2" style="margin-top: 14px;">
       <div>
         <div class="row-label">Тип контура</div>
@@ -520,12 +185,10 @@ window.onerror = function (msg, src, line) {
         </div>
       </div>
     </div>
-
     <div class="row-label" style="margin-top: 14px;">Примечание</div>
     <textarea id="noteK" rows="2" maxlength="300"></textarea>
   </div>
 
-  <!-- ================= ВКЛАДКА ЗЛС (КЕЙТЕРИНГ) ================= -->
   <div id="zlsFields" style="display:none">
     <div class="grid-2">
       <div style="position: relative;">
@@ -540,7 +203,6 @@ window.onerror = function (msg, src, line) {
         <div class="hint" id="zls-kassaHint">Номер больше числа работающих касс!</div>
       </div>
     </div>
-
     <div class="grid-2">
       <div>
         <div class="row-label label-two-lines">Количество работающих<br>касс</div>
@@ -551,7 +213,6 @@ window.onerror = function (msg, src, line) {
         <input id="zls-staff" inputmode="numeric" maxlength="2" oninput="digits(this,2)">
       </div>
     </div>
-
     <div class="grid-2">
       <div>
         <div class="row-label">Чеки</div>
@@ -565,14 +226,11 @@ window.onerror = function (msg, src, line) {
         <input id="zls-queue" inputmode="numeric" maxlength="2" oninput="digits(this,2)">
       </div>
     </div>
-
     <div class="row-label" style="margin-top:8px;">Примечание</div>
     <textarea id="zls-noteKt" rows="2" maxlength="400"></textarea>
   </div>
 
-   <!-- ================= ВКЛАДКА ЧЛ (МОРОЖЕНОЕ) ================= -->
   <div id="chlFields" style="display:none">
-    <!-- Ряд 1: Точка и Очередь -->
     <div class="grid-2">
       <div style="position: relative;">
         <div class="row-label">Номер точки</div>
@@ -585,8 +243,6 @@ window.onerror = function (msg, src, line) {
         <input id="chl-queue" inputmode="numeric" maxlength="2" oninput="digits(this,2)">
       </div>
     </div>
-
-<!-- Ряд 2: Чеки (слева) и Количество персонала (справа) -->
     <div class="grid-2" style="align-items: end;">
       <div>
         <div class="row-label">Чеки</div>
@@ -601,10 +257,28 @@ window.onerror = function (msg, src, line) {
       </div>
     </div>
     <div class="row-label" style="margin-top:8px;">Примечание</div>
-    <textarea id="chl-noteKt" rows="2" maxlength="400"></textarea>  
+    <textarea id="chl-noteKt" rows="2" maxlength="400"></textarea>
+  </div>
+
+  <div id="adminFields" style="display:none; padding: 20px 16px;">
+    <h2 style="text-align:center;">Админ меню</h2>
+    <div style="margin-top:20px;">
+      <div class="row-label">Статус экспорта (B5):</div>
+      <div id="adminStatusDisplay" style="font-size:24px; text-align:center; margin:10px 0;">...</div>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn" onclick="setAdminStatus('ОТКРЫТО')" style="background:#132914;color:#0f0; flex:1;">ОТКРЫТО</button>
+        <button class="btn" onclick="setAdminStatus('ЗАБЛОКИРОВАНО')" style="background:#2c122a;color:#ff01ed; flex:1;">ЗАБЛОКИРОВАНО</button>
+      </div>
+    </div>
+    <div style="margin-top:30px;">
+      <div class="row-label">Текущий пароль (D5):</div>
+      <div id="adminPasswordDisplay" style="font-size:32px; text-align:center; margin:10px 0; font-weight:bold;">------</div>
+      <div style="font-size:12px; color:#aaa; text-align:center;">Пароль нельзя изменить вручную</div>
+    </div>
+    <button class="btn" onclick="loadAdminData()" style="margin-top:20px; width:100%; background:#003c61; color:#fff;">Обновить данные</button>
   </div>
 </div>
-  
+
 <div class="btns">
   <button class="btn" id="bStart" onclick="start()">СТАРТ</button>
   <button class="btn" id="bLap" onclick="lap()">КРУГ</button>
@@ -612,55 +286,50 @@ window.onerror = function (msg, src, line) {
   <button class="btn" id="bStop" onclick="stop()">СТОП</button>
 </div>
 <div id="status"></div>
-<!-- Модальное окно для экспорта кругов -->
+
 <div id="modalOverlay" class="modal-overlay" onclick="closeModal()"></div>
 <div id="exportModal" class="modal-window">
   <button class="modal-close" onclick="closeModal()">✕</button>
   <h2>Данные по кругам</h2>
-  <div id="modalContent" class="modal-content">
-    <!-- Сюда будут генерироваться блоки кругов -->
-  </div>
+  <div id="modalContent" class="modal-content"></div>
   <div id="modalError" style="color:#ff6b6b;font-size:13px;text-align:center;min-height:16px;"></div>
   <button class="btn" id="btnConfirmExport" onclick="confirmExport()">ПРОДОЛЖИТЬ ЭКСПОРТ</button>
 </div>
-  
+
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbxtNHriDRJXNoNlRf3dqHTeI8klmNekkMNd4WOY0AFyvgZf48xeV3lfCyAAZv0aBZiAUA/exec';
 function $(id) { return document.getElementById(id); }
 var API_TOKEN = 'zamer_dolgiy_manage_it_98765';
-  
+
 var dict = { locked: false, points: [], operators: {}, inputs: [] };
 var mode = 'krs';
 
-// Хранилище состояний для каждой вкладки
 var states = {
   krs: { mainRun:false, mainStart:0, mainFinal:null, startLocal:null, stopLocal:null, laps:[], stopClicks:[] },
   zls: { mainRun:false, mainStart:0, mainFinal:null, startLocal:null, stopLocal:null, laps:[], stopClicks:[] },
   chl: { mainRun:false, mainStart:0, mainFinal:null, startLocal:null, stopLocal:null, laps:[], stopClicks:[] }
 };
-  
+
 function nowStr(d) {
   function p(n) { return String(n).padStart(2, '0'); }
   return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' '
        + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
 }
-
 function fmtMs(ms) {
-  var cs = Math.floor(ms / 10);            
+  var cs = Math.floor(ms / 10);
   var s = Math.floor(cs / 100);
   function p(n) { return String(n).padStart(2, '0'); }
   var cc = cs % 100, sec = s % 60, min = Math.floor(s / 60) % 60, h = Math.floor(s / 3600);
-  return h > 0 ? h + ':' + p(min) + ':' + p(sec) + '.' + p(cc)
-               :     min + ':' + p(sec) + '.' + p(cc);
+  return h > 0 ? h + ':' + p(min) + ':' + p(sec) + '.' + p(cc) : min + ':' + p(sec) + '.' + p(cc);
 }
 function fmtLap(ms) {
   var s = Math.floor(ms / 1000);
-  var tenth = Math.floor((ms % 1000) / 100); // Десятые доли
+  var tenth = Math.floor((ms % 1000) / 100);
   function p(n) { return String(n).padStart(2, '0'); }
   return Math.floor(s / 60) + ':' + p(s % 60) + '.' + tenth;
 }
 
-// --- ЗАЩИТА ОТ СЛУЧАЙНОГО СКРОЛЛА ---
+/* ---------- ЗАЩИТА ОТ СКРОЛЛА НА ТАЙМЕРАХ ---------- */
 var touchStartX = 0, touchStartY = 0;
 function handleTouchStart(e) {
   if (e.touches && e.touches.length > 0) {
@@ -668,18 +337,15 @@ function handleTouchStart(e) {
     touchStartY = e.touches[0].clientY;
   }
 }
-
 function handleLapTap(e, index) {
-  // Если это событие touch, проверяем, не было ли это скроллом
   if (e.changedTouches && e.changedTouches.length > 0) {
     var endX = e.changedTouches[0].clientX;
     var endY = e.changedTouches[0].clientY;
-    if (Math.abs(endX - touchStartX) > 10 || Math.abs(endY - touchStartY) > 10) return; // Это скролл
-    e.preventDefault(); // Отменяем дублирующий клик
+    if (Math.abs(endX - touchStartX) > 10 || Math.abs(endY - touchStartY) > 10) return;
+    e.preventDefault();
   }
   toggleLapPause(index);
 }
-
 function handleMainTap(e) {
   if (e.changedTouches && e.changedTouches.length > 0) {
     var endX = e.changedTouches[0].clientX;
@@ -690,26 +356,19 @@ function handleMainTap(e) {
   toggleMainPause();
 }
 
-// --- ЛОГИКА ПАУЗЫ ---
 function getLapDurationMs(lap) {
   if (lap.end) return lap.end - lap.start - (lap.accumulatedPause || 0);
   var now = lap.isPaused ? lap.pausedAt : Date.now();
   return now - lap.start - (lap.accumulatedPause || 0);
 }
-
 function getMainDurationMs(state) {
-  if (state.mainFinal !== null) {
-    // Если таймер остановлен, mainFinal — это время остановки, а не длительность
-    return state.mainFinal - state.mainStart - (state.mainAccumPause || 0);
-  }
+  if (state.mainFinal !== null) return state.mainFinal - state.mainStart - (state.mainAccumPause || 0);
   var now = state.mainPaused ? state.mainPausedAt : Date.now();
   return now - state.mainStart - (state.mainAccumPause || 0);
 }
-
 function toggleMainPause() {
   var state = states[mode];
-  if (!state.mainRun) return; 
-  
+  if (!state.mainRun) return;
   if (state.mainPaused) {
     state.mainAccumPause = (state.mainAccumPause || 0) + (Date.now() - state.mainPausedAt);
     state.mainPaused = false;
@@ -722,13 +381,11 @@ function toggleMainPause() {
   }
   setDisplays();
 }
-  
 function toggleLapPause(index) {
   var state = states[mode];
   var lap = state.laps[index];
-  if (!lap || lap.end) return; // Если круг завершен — ничего не делаем
+  if (!lap || lap.end) return;
   if (state.mainPaused) return status('Сначала снимите паузу с главного таймера');
-
   if (lap.isPaused) {
     lap.accumulatedPause = (lap.accumulatedPause || 0) + (Date.now() - lap.pausedAt);
     lap.isPaused = false;
@@ -741,116 +398,86 @@ function toggleLapPause(index) {
   }
   setDisplays();
 }
-  
 function status(t) { $('status').textContent = t; }
 
 function setDisplays() {
-  // 1. Мигание неактивных вкладок (ИСПРАВЛЕНА ОШИБКА С ID)
+  if (mode === 'admin') return;
   var tabsMap = { krs: 'tabKrs', zls: 'tabZls', chl: 'tabChl' };
   ['krs', 'zls', 'chl'].forEach(function(m) {
     var tab = $(tabsMap[m]);
     if (tab) {
-      if ((states[m].mainRun || states[m].mainFinal !== null) && mode !== m) {
-      tab.classList.add('running');
-      } else {
-      tab.classList.remove('running');
-      }
+      if ((states[m].mainRun || states[m].mainFinal !== null) && mode !== m) tab.classList.add('running');
+      else tab.classList.remove('running');
     }
   });
-
   var state = states[mode];
-  
-  // 2. Обновление главного таймера
   var mainMs = getMainDurationMs(state);
   var mainText = state.mainRun ? fmtMs(mainMs) : (state.mainFinal !== null ? fmtMs(getMainDurationMs(state)) : '0:00.00');
   if ($('main').textContent !== mainText) $('main').textContent = mainText;
-  
-  if (state.mainRun && state.mainPaused) {
-    $('main').style.color = '#ffa500';
-  } else {
-    $('main').style.color = '#fff';
-  }
+  if (state.mainRun && state.mainPaused) $('main').style.color = '#ffa500';
+  else $('main').style.color = '#fff';
 
-  // 3. Обновление блоков кругов
   var lapsContainer = $('lapsContainer');
   var formContainer = document.querySelector('.form-container');
-  
   if (mode === 'krs') {
-     lapsContainer.classList.remove('active');
-     formContainer.classList.remove('with-laps');
-     $('main').classList.remove('shrink');
-     lapsContainer.style.maxHeight = '0px';
+    lapsContainer.classList.remove('active');
+    formContainer.classList.remove('with-laps');
+    $('main').classList.remove('shrink');
+    lapsContainer.style.maxHeight = '0px';
   } else {
-     if (state.laps.length > 0) {
-         lapsContainer.classList.add('active');
-         formContainer.classList.add('with-laps');
-         $('main').classList.add('shrink');
-         
-         // НОВОЕ: Постепенное раскрытие
-         var numLaps = state.laps.length;
-         if (numLaps <= 2) {
-             lapsContainer.style.maxHeight = '50px'; // Только 1 ряд (Круг 1 и 2)
-         } else if (numLaps <= 4) {
-             lapsContainer.style.maxHeight = '95px'; // 2 ряда (до Круга 4)
-         } else {
-             lapsContainer.style.maxHeight = '145px'; // Все 3 ряда
-         }
-     } else {
-         lapsContainer.classList.remove('active');
-         formContainer.classList.remove('with-laps');
-         $('main').classList.remove('shrink');
-         lapsContainer.style.maxHeight = '0px';
-     }
-     // ... (дальше идет цикл отрисовки кругов, его не трогаем)
-
-  // Отрисовка 6 кругов
-  for (var i = 0; i < 6; i++) {
+    if (state.laps.length > 0) {
+      lapsContainer.classList.add('active');
+      formContainer.classList.add('with-laps');
+      $('main').classList.add('shrink');
+      var numLaps = state.laps.length;
+      if (numLaps <= 2) lapsContainer.style.maxHeight = '50px';
+      else if (numLaps <= 4) lapsContainer.style.maxHeight = '95px';
+      else lapsContainer.style.maxHeight = '145px';
+    } else {
+      lapsContainer.classList.remove('active');
+      formContainer.classList.remove('with-laps');
+      $('main').classList.remove('shrink');
+      lapsContainer.style.maxHeight = '0px';
+    }
+    for (var i = 0; i < 6; i++) {
       var box = $('lapBox' + (i+1));
       var disp = $('lapDisp' + (i+1));
       var icon = $('lapIcon' + (i+1));
       var label = $('lapLabel' + (i+1));
-      
       if (state.laps[i]) {
-          box.style.visibility = 'visible';
-          var lapMs = getLapDurationMs(state.laps[i]);
-          disp.textContent = fmtLap(lapMs);
-          
-          if (!state.laps[i].end) {
-              // Если круг АКТИВЕН (еще не завершен)
-              if (state.laps[i].isPaused) {
-                  disp.style.color = '#ffa500';
-                  icon.textContent = '▶';
-                  icon.classList.add('active');
-                  label.style.color = '#ffa500';
-              } else {
-                  disp.style.color = '#00c8ff';
-                  icon.textContent = '⏸';
-                  icon.classList.add('active');
-                  label.style.color = '#fff';
-              }
+        box.style.visibility = 'visible';
+        var lapMs = getLapDurationMs(state.laps[i]);
+        disp.textContent = fmtLap(lapMs);
+        if (!state.laps[i].end) {
+          if (state.laps[i].isPaused) {
+            disp.style.color = '#ffa500';
+            icon.textContent = '▶';
+            icon.classList.add('active');
+            label.style.color = '#ffa500';
           } else {
-              // Если круг ЗАВЕРШЕН (нажали КРУГ или СТОП)
-              disp.style.color = '#fff';
-              icon.textContent = ''; // Убираем иконку
-              icon.classList.remove('active');
-              label.style.color = '#aaa';
+            disp.style.color = '#00c8ff';
+            icon.textContent = '⏸';
+            icon.classList.add('active');
+            label.style.color = '#fff';
           }
+        } else {
+          disp.style.color = '#fff';
+          icon.textContent = '';
+          icon.classList.remove('active');
+          label.style.color = '#aaa';
+        }
       } else {
-          box.style.visibility = 'hidden';
+        box.style.visibility = 'hidden';
       }
-  }
+    }
   }
 }
 
 var dispTimer = null;
 function dispRun(on) {
   var anyRunning = states.krs.mainRun || states.zls.mainRun || states.chl.mainRun;
-  if (anyRunning && !dispTimer) {
-    dispTimer = setInterval(setDisplays, 40);
-  } else if (!anyRunning && dispTimer) { 
-    clearInterval(dispTimer); 
-    dispTimer = null; 
-  }
+  if (anyRunning && !dispTimer) dispTimer = setInterval(setDisplays, 40);
+  else if (!anyRunning && dispTimer) { clearInterval(dispTimer); dispTimer = null; }
 }
 
 function start() {
@@ -858,62 +485,44 @@ function start() {
   var state = states[mode];
   if (state.mainRun) return status('Таймер уже идёт');
   if (state.mainFinal !== null) return status('Замер уже сделан. Сбросьте форму (3х СТОП)');
-  
-  state.mainRun = true; 
-  state.mainStart = Date.now(); 
+  state.mainRun = true;
+  state.mainStart = Date.now();
   state.startLocal = nowStr(new Date());
   state.mainPaused = false;
   state.mainAccumPause = 0;
-  
   dispRun(true);
   setDisplays();
 }
-
 function lap() {
   var state = states[mode];
   if (mode === 'krs') return status('Круги доступны только на ЗЛС и ЧЛ');
   if (!state.mainRun) return status('Сначала нажмите СТАРТ');
   if (state.mainPaused) return status('Сначала снимите паузу с главного таймера');
   if (state.laps.length >= 6) return status('Достигнут максимум (6 кругов)');
-  
   var activeLap = state.laps[state.laps.length - 1];
   if (activeLap && !activeLap.end) {
     activeLap.end = activeLap.isPaused ? activeLap.pausedAt : Date.now();
     activeLap.endLocal = nowStr(new Date());
     activeLap.isPaused = false;
-    activeLap.pausedAt = null; 
+    activeLap.pausedAt = null;
   }
-  
-  state.laps.push({ 
-    start: Date.now(), 
-    end: null, 
-    startLocal: nowStr(new Date()), 
-    endLocal: null,
-    isPaused: false,
-    pausedAt: null,
-    accumulatedPause: 0
-  });
-  
+  state.laps.push({ start: Date.now(), end: null, startLocal: nowStr(new Date()), endLocal: null, isPaused: false, pausedAt: null, accumulatedPause: 0 });
   setDisplays();
 }
-
 function stop() {
   var t = Date.now();
   var state = states[mode];
-  
-  if (state.mainRun) { 
-    state.mainFinal = state.mainPaused ? state.mainPausedAt : t; 
-    state.mainRun = false; 
+  if (state.mainRun) {
+    state.mainFinal = state.mainPaused ? state.mainPausedAt : t;
+    state.mainRun = false;
     state.mainPaused = false;
-    state.stopLocal = nowStr(new Date()); 
+    state.stopLocal = nowStr(new Date());
   }
-  
   var activeLap = state.laps[state.laps.length - 1];
   if (activeLap && !activeLap.end) {
     activeLap.end = activeLap.isPaused ? activeLap.pausedAt : t;
     activeLap.endLocal = nowStr(new Date());
   }
-  
   state.stopClicks = state.stopClicks.filter(function (x) { return t - x < 3000; });
   state.stopClicks.push(t);
   if (state.stopClicks.length >= 3) {
@@ -921,140 +530,98 @@ function stop() {
     resetAll(false, mode);
     return status('Форма сброшена');
   }
-  
   setDisplays();
-  dispRun(false); 
+  dispRun(false);
 }
 
 function switchMode(m) {
   if (m === mode) return;
+  if (m === 'admin' && sessionStorage.getItem('adminLoggedIn') !== 'true') return;
   mode = m;
-  
   $('krsFields').style.display = 'none';
   $('zlsFields').style.display = 'none';
   $('chlFields').style.display = 'none';
-  
-  $(m + 'Fields').style.display = 'block';
-  
+  $('adminFields').style.display = 'none';
+  if (m === 'admin') {
+    $('main').style.display = 'none';
+    $('lapsContainer').style.display = 'none';
+    document.querySelector('.btns').style.display = 'none';
+    $('adminFields').style.display = 'block';
+    loadAdminData();
+  } else {
+    $('main').style.display = 'block';
+    $('lapsContainer').style.display = 'grid';
+    document.querySelector('.btns').style.display = 'grid';
+    $(m + 'Fields').style.display = 'block';
+  }
   $('tabKrs').classList.toggle('on', m === 'krs');
   $('tabZls').classList.toggle('on', m === 'zls');
   $('tabChl').classList.toggle('on', m === 'chl');
-  
-  setDisplays(); 
+  $('tabAdmin').classList.toggle('on', m === 'admin');
+  setDisplays();
 }
 
 var tabClickTimes = { krs: [], zls: [], chl: [] };
 function handleTabClick(m) {
+  if (m === 'admin') { switchMode('admin'); return; }
   var now = Date.now();
-  
-  // Если мы на другой вкладке — просто переключаемся
-  if (mode !== m) {
-    switchMode(m);
-    tabClickTimes[m] = [now]; // Сбрасываем счетчик
-    return;
-  }  
-  // Если мы уже на этой вкладке — считаем клики
+  if (mode !== m) { switchMode(m); tabClickTimes[m] = [now]; return; }
   tabClickTimes[m] = tabClickTimes[m].filter(function(t) { return now - t < 2000; });
   tabClickTimes[m].push(now);
-  
   if (tabClickTimes[m].length >= 3) {
-    tabClickTimes[m] = []; // Сбрасываем
+    tabClickTimes[m] = [];
     openGoogleSheet(m);
   }
 }
 
 function openGoogleSheet(m) {
-  if (!dict.sheetIds) {
-    return status('Подождите, загрузка данных...');
-  }
-
+  if (!dict.sheetIds) return status('Подождите, загрузка данных...');
   var KRS_SPREADSHEET = '1f4pvI4GhgRp_GF3apYZM-wLVZ15hmhmD0aGWHOzL5lk';
   var KAT_SPREADSHEET = '1A3cW-3ZHxyP6xSX5DnzQSZt2kwI145Y8MRwjwS9Xoeo';
-
   if (m === 'krs') {
     var entry = $('entry').value;
     if (!entry) return status('Сначала выберите «Номер входной»');
-    
     var gid = dict.sheetIds[entry];
     if (gid === undefined) return status('Лист для «' + entry + '» еще не создан');
-    
-    // Открываем таблицу КРС на нужном листе
     window.open('https://docs.google.com/spreadsheets/d/' + KRS_SPREADSHEET + '/edit#gid=' + gid, '_blank');
   } else {
     var gidKat = dict.sheetIds['Замеры Кейтеринг'];
     if (gidKat === undefined) return status('Лист «Замеры Кейтеринг» не найден');
-    
-    // Открываем таблицу Кейтеринга
     window.open('https://docs.google.com/spreadsheets/d/' + KAT_SPREADSHEET + '/edit#gid=' + gidKat, '_blank');
   }
 }
-  
+
 function resetAll(keepFields, targetMode) {
-  if (!targetMode) targetMode = mode; // Если вкладка не указана, берем текущую
-  
-  // Сбрасываем таймер ТОЛЬКО для выбранной вкладки
-  states[targetMode] = { 
-    mainRun: false, mainStart: 0, mainFinal: null, startLocal: null, stopLocal: null, laps: [], stopClicks: [],
-    mainPaused: false, mainPausedAt: null, mainAccumPause: 0
-  };
-
+  if (!targetMode) targetMode = mode;
+  states[targetMode] = { mainRun: false, mainStart: 0, mainFinal: null, startLocal: null, stopLocal: null, laps: [], stopClicks: [], mainPaused: false, mainPausedAt: null, mainAccumPause: 0 };
   if (!keepFields) {
-    // ПОЛНАЯ ОЧИСТКА (3х СТОП)
-    if (targetMode === 'krs') {
-      $('entry').value = ''; $('bib').value = ''; $('noteK').value = '';
-      sessionStorage.removeItem('saved_entry');
-    } else if (targetMode === 'zls') {
-      $('zls-point').value = ''; $('zls-kassa').value = ''; $('zls-kassCount').value = ''; 
-      $('zls-staff').value = ''; $('zls-queue').value = ''; $('zls-noteKt').value = '';
-      sessionStorage.removeItem('saved_point_zls');
-    } else if (targetMode === 'chl') {
-      $('chl-point').value = ''; $('chl-staff').value = ''; $('chl-queue').value = ''; $('chl-noteKt').value = '';
-      sessionStorage.removeItem('saved_point_chl');
-    }
+    if (targetMode === 'krs') { $('entry').value = ''; $('bib').value = ''; $('noteK').value = ''; sessionStorage.removeItem('saved_entry'); }
+    else if (targetMode === 'zls') { $('zls-point').value = ''; $('zls-kassa').value = ''; $('zls-kassCount').value = ''; $('zls-staff').value = ''; $('zls-queue').value = ''; $('zls-noteKt').value = ''; sessionStorage.removeItem('saved_point_zls'); }
+    else if (targetMode === 'chl') { $('chl-point').value = ''; $('chl-staff').value = ''; $('chl-queue').value = ''; $('chl-noteKt').value = ''; sessionStorage.removeItem('saved_point_chl'); }
   } else {
-    // ЧАСТИЧНАЯ ОЧИСТКА (после ЭКСПОРТА)
-    if (targetMode === 'krs') {
-      $('bib').value = ''; $('noteK').value = '';
-    } else if (targetMode === 'zls') {
-      $('zls-kassa').value = ''; $('zls-kassCount').value = ''; 
-      $('zls-staff').value = ''; $('zls-queue').value = ''; $('zls-noteKt').value = '';
-    } else if (targetMode === 'chl') {
-      $('chl-staff').value = ''; $('chl-queue').value = ''; $('chl-noteKt').value = '';
-    }
+    if (targetMode === 'krs') { $('bib').value = ''; $('noteK').value = ''; }
+    else if (targetMode === 'zls') { $('zls-kassa').value = ''; $('zls-kassCount').value = ''; $('zls-staff').value = ''; $('zls-queue').value = ''; $('zls-noteKt').value = ''; }
+    else if (targetMode === 'chl') { $('chl-staff').value = ''; $('chl-queue').value = ''; $('chl-noteKt').value = ''; }
   }
-
-  // Снимаем активные тоглы и подсказки ТОЛЬКО на этой вкладке
   var container = targetMode === 'krs' ? $('krsFields') : (targetMode === 'zls' ? $('zlsFields') : $('chlFields'));
   container.querySelectorAll('.tg').forEach(function(b) { b.classList.remove('on'); });
   container.querySelectorAll('.hint').forEach(function(h) { h.style.display = 'none'; });
   container.querySelectorAll('.err').forEach(function(e) { e.classList.remove('err'); });
-
   dispRun(false);
   setDisplays();
 }
 
-/* ---------- ввод ---------- */
 function digits(el, max) { el.value = el.value.replace(/\D/g, '').slice(0, max); }
-
 function entryInput() {
   var d = $('entry').value.replace(/\D/g, '').slice(0, 16);
   var val = d ? 'G' + d : '';
   $('entry').value = val;
-  
-  // СОХРАНЯЕМ В ПАМЯТЬ:
   sessionStorage.setItem('saved_entry', val);
-
-  // --- НОВОЕ: Автовыбор тогла "Теплый" для фиксированных входных ---
   var fixedEntries = ['G12', 'G13', 'G14', 'G16'];
   if (fixedEntries.indexOf(val) !== -1) {
     var tepliyBtn = document.querySelector('[data-group="kontur"] [data-val="Теплый"]');
-    // Если кнопка найдена и еще не активна — нажимаем её
-    if (tepliyBtn && !tepliyBtn.classList.contains('on')) {
-      pick(tepliyBtn); 
-    }
+    if (tepliyBtn && !tepliyBtn.classList.contains('on')) pick(tepliyBtn);
   }
-  // -------------------------------------------------------------
-
   var isInvalid = false;
   if (val && dict.inputs && dict.inputs.length > 0) {
     if (dict.inputs.indexOf(val) === -1) isInvalid = true;
@@ -1063,12 +630,10 @@ function entryInput() {
   $('entryHint').style.display = isInvalid ? 'block' : 'none';
 }
 
-// Считает частоту манишек для конкретной входной, объединяя данные с сервера и локальной очереди
 function getBibCounts(entry) {
   var counts = {};
   var kontur = sel('kontur');
   var osmotr = sel('osmotr');
-  
   function addToCounts(bib, k, o, count) {
     var nk = String(k || '').trim().toLowerCase();
     var no = String(o || '').trim().toLowerCase();
@@ -1078,8 +643,6 @@ function getBibCounts(entry) {
     if (curO && no !== curO) return;
     counts[bib] = (counts[bib] || 0) + count;
   }
-  
-  // 1. Данные с сервера
   if (dict.bibs && dict.bibs[entry]) {
     for (var bib in dict.bibs[entry]) {
       if (dict.bibs[entry].hasOwnProperty(bib)) {
@@ -1097,8 +660,6 @@ function getBibCounts(entry) {
       }
     }
   }
-  
-  // 2. Локальная очередь (несинхронизированные)
   var queue = getQ();
   queue.forEach(function(rec) {
     if (rec.mode === 'krs' && rec.entry === entry && rec.bib) {
@@ -1108,86 +669,47 @@ function getBibCounts(entry) {
       if (bibStr) addToCounts(bibStr, k, o, 1);
     }
   });
-  
-  // 3. НОВОЕ: локальные манишки (гарантируют отображение после синка)
   var local = getLocalBibs()[entry];
   var day = nowStr(new Date()).split(' ')[0];
   if (local && local.day === day) {
     local.list.forEach(function(bib) {
-      if (!counts[bib]) counts[bib] = 1; // показываем хотя бы 1
+      if (!counts[bib]) counts[bib] = 1;
     });
   }
-  
   return counts;
 }
-  
 function showBibs() {
   var entry = $('entry').value;
   var list = $('bibList');
-  list.innerHTML = ''; 
-  
-  if (!entry) {
-    list.style.display = 'none'; 
-    return;
-  }
-
-  var bibsObj = getBibCounts(entry); // ← Вот здесь мы получаем уже ЧИСЛА
-  
-  if (Object.keys(bibsObj).length === 0) {
-    list.style.display = 'none';
-    return;
-  }
-
-  list.style.display = 'block'; 
-  
-  var sortedBibs = Object.keys(bibsObj).sort(function(a, b) {
-    return bibsObj[b] - bibsObj[a];
-  });
-  
+  list.innerHTML = '';
+  if (!entry) { list.style.display = 'none'; return; }
+  var bibsObj = getBibCounts(entry);
+  if (Object.keys(bibsObj).length === 0) { list.style.display = 'none'; return; }
+  list.style.display = 'block';
+  var sortedBibs = Object.keys(bibsObj).sort(function(a, b) { return bibsObj[b] - bibsObj[a]; });
   sortedBibs.forEach(function(bib) {
-    var count = bibsObj[bib]; // ← Это уже число
+    var count = bibsObj[bib];
     var div = document.createElement('div');
     div.className = 'suggest-item';
-    
-    div.innerHTML = `
-      <span class="suggest-bib">${bib}</span>
-      <span class="suggest-count">${count}</span>
-    `;
-    
-    div.onclick = function() {
-      $('bib').value = bib;
-      list.style.display = 'none';
-    };
-    
+    div.innerHTML = '<span class="suggest-bib">' + bib + '</span><span class="suggest-count">' + count + '</span>';
+    div.onclick = function() { $('bib').value = bib; list.style.display = 'none'; };
     list.appendChild(div);
   });
 }
-  
 function bibInput() {
   var v = $('bib').value;
   var entry = $('entry').value;
   var list = $('bibList');
   list.innerHTML = '';
-  
-  if (!v || !entry) {
-    list.style.display = 'none';
-    return;
-  }
-
+  if (!v || !entry) { list.style.display = 'none'; return; }
   var bibsObj = getBibCounts(entry);
   var matches = [];
-  
   for (var bib in bibsObj) {
     if (bibsObj.hasOwnProperty(bib) && bib.indexOf(v) !== -1) {
       matches.push({ bib: bib, count: bibsObj[bib] });
     }
   }
-  
-  if (matches.length === 0) {
-    list.style.display = 'none';
-    return;
-  }
-  
+  if (matches.length === 0) { list.style.display = 'none'; return; }
   matches.sort(function(a, b) {
     var aStarts = a.bib.startsWith(v);
     var bStarts = b.bib.startsWith(v);
@@ -1195,22 +717,12 @@ function bibInput() {
     if (!aStarts && bStarts) return 1;
     return b.count - a.count;
   });
-
   list.style.display = 'block';
   matches.forEach(function(item) {
     var div = document.createElement('div');
     div.className = 'suggest-item';
-    
-    div.innerHTML = `
-      <span class="suggest-bib">${item.bib}</span>
-      <span class="suggest-count">${item.count}</span>
-    `;
-    
-    div.onclick = function() {
-      $('bib').value = item.bib;
-      list.style.display = 'none';
-    };
-    
+    div.innerHTML = '<span class="suggest-bib">' + item.bib + '</span><span class="suggest-count">' + item.count + '</span>';
+    div.onclick = function() { $('bib').value = item.bib; list.style.display = 'none'; };
     list.appendChild(div);
   });
 }
@@ -1219,47 +731,23 @@ function pointInput(m) {
   var input = $(m + '-point');
   var list = $(m + '-pointList');
   var hint = $(m + '-latinHint');
-  
-  var v = input.value.toUpperCase().replace(/\s+/g, ' '); 
-  input.value = v; 
-  
+  var v = input.value.toUpperCase().replace(/\s+/g, ' ');
+  input.value = v;
   sessionStorage.setItem('saved_point_' + m, v);
-  
   var checkV = v.replace(/УЛИЦА/g, '');
-  var hasCyrillic = /[А-ЯЁ]/.test(checkV); 
-  var hasMtError = /^MT[^ ]/.test(v) && v.length > 2;  
+  var hasCyrillic = /[А-ЯЁ]/.test(checkV);
+  var hasMtError = /^MT[^ ]/.test(v) && v.length > 2;
   var isBanned = (dict.bannedPoints || []).indexOf(v) !== -1;
   var hasError = hasCyrillic || hasMtError || isBanned;
-  
-  input.classList.toggle('err', hasError); 
-  
-  if (isBanned) {
-    hint.textContent = 'Эта точка питания не участвует в замерах!';
-    hint.style.display = 'block';
-  } else if (hasMtError) {
-    hint.textContent = 'Поставь пробел после MT!';
-    hint.style.display = 'block';
-  } else if (hasCyrillic) {
-    hint.textContent = 'Используй латиницу!';
-    hint.style.display = 'block';
-  } else {
-    hint.style.display = 'none';
-  }  
-  
-  list.innerHTML = '';  
-  
-  if (!v || hasError) {
-    list.style.display = 'none';
-    return;  
-  }
-  
-  // ВЫБИРАЕМ НУЖНЫЙ СПИСОК ТОЧЕК
+  input.classList.toggle('err', hasError);
+  if (isBanned) { hint.textContent = 'Эта точка питания не участвует в замерах!'; hint.style.display = 'block'; }
+  else if (hasMtError) { hint.textContent = 'Поставь пробел после MT!'; hint.style.display = 'block'; }
+  else if (hasCyrillic) { hint.textContent = 'Используй латиницу!'; hint.style.display = 'block'; }
+  else { hint.style.display = 'none'; }
+  list.innerHTML = '';
+  if (!v || hasError) { list.style.display = 'none'; return; }
   var pointsArray = (m === 'zls') ? (dict.pointsZLS || []) : (dict.pointsCHL || []);
-  
-  var mList = pointsArray.filter(function (p) { 
-    return p.toUpperCase().indexOf(v) !== -1; 
-  }); 
-  
+  var mList = pointsArray.filter(function (p) { return p.toUpperCase().indexOf(v) !== -1; });
   mList.sort(function(a, b) {
     var aStarts = a.toUpperCase().startsWith(v);
     var bStarts = b.toUpperCase().startsWith(v);
@@ -1267,16 +755,9 @@ function pointInput(m) {
     if (!aStarts && bStarts) return 1;
     return a.localeCompare(b);
   });
-  
-  mList = mList.slice(0, 10);  
-  
-  if (mList.length === 0) {
-    list.style.display = 'none';
-    return;
-  }
-
+  mList = mList.slice(0, 10);
+  if (mList.length === 0) { list.style.display = 'none'; return; }
   list.style.display = 'block';
-  
   mList.forEach(function (p) {
     var d = document.createElement('div');
     d.textContent = p;
@@ -1284,80 +765,59 @@ function pointInput(m) {
     list.appendChild(d);
   });
 }
-  
 function checkKassa(m) {
-  if (m !== 'zls') return true; 
-  
+  if (m !== 'zls') return true;
   var k = $(m + '-kassa').value;
-  var kc = $(m + '-kassCount').value; 
-  var isInvalid = false;  
-  
+  var kc = $(m + '-kassCount').value;
+  var isInvalid = false;
   if (k !== '' && kc !== '') {
     if (parseInt(k, 10) > parseInt(kc, 10)) isInvalid = true;
-  }  
-  
+  }
   $(m + '-kassa').classList.toggle('err', isInvalid);
-  $(m + '-kassaHint').style.display = isInvalid ? 'block' : 'none';  
-  
-  return !isInvalid; 
-}  
-
+  $(m + '-kassaHint').style.display = isInvalid ? 'block' : 'none';
+  return !isInvalid;
+}
 function togglePrint(m) {
   var pr = $(m + '-chkPrint');
   var is = $(m + '-chkIssue');
   pr.classList.toggle('on');
   if (!pr.classList.contains('on')) is.classList.remove('on');
 }
-
 function toggleIssue(m) {
   var pr = $(m + '-chkPrint');
   var is = $(m + '-chkIssue');
   if (!is.classList.contains('on')) pr.classList.add('on');
   is.classList.toggle('on');
 }
-  
 function pickPoint(p, m) {
   $(m + '-point').value = p;
-  pointInput(m); 
-  $(m + '-pointList').style.display = 'none'; // Принудительно скрываем после выбора
+  pointInput(m);
+  $(m + '-pointList').style.display = 'none';
 }
-  
 function pick(el) {
   var group = el.parentElement.getAttribute('data-group');
-  if (!group) {
-    el.classList.toggle('on');
-    return;
-  }
+  if (!group) { el.classList.toggle('on'); return; }
   var buttons = document.querySelectorAll('[data-group="' + group + '"] .tg');
   for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('on');
   el.classList.add('on');
-
-  // НОВОЕ: Если изменили контур или осмотр — обновляем список манишек
   if (group === 'kontur' || group === 'osmotr') {
     var bibList = $('bibList');
-    if (bibList && bibList.style.display === 'block') {
-      showBibs();
-    }
+    if (bibList && bibList.style.display === 'block') showBibs();
   }
 }
-
 function sel(g) {
   var wrap = document.querySelector('[data-group="' + g + '"]');
   if (!wrap) return '';
   var b = wrap.querySelector('.on');
   return b ? b.getAttribute('data-val') : '';
 }
-  
-/* ---------- экспорт ---------- */
+
 function exportRec() {
   if (dict.locked) return status('Записи заблокированы администратором');
-
   var state = states[mode];
   if (state.mainRun) return status('Сначала нажмите СТОП');
   if (state.mainFinal === null) return status('Нет замера для экспорта');
-
   if (mode !== 'krs') {
-    // Проверки точки — действуют и на обычный экспорт, и на экспорт через модалку
     var point = $(mode + '-point').value;
     if (!point) return status('Заполните «Номер точки»');
     var checkPoint = point.replace(/УЛИЦА/g, '');
@@ -1366,33 +826,18 @@ function exportRec() {
     if ((dict.bannedPoints || []).indexOf(point) !== -1) return status('Эта точка питания не участвует в замерах!');
     var pointsArray = (mode === 'zls') ? (dict.pointsZLS || []) : (dict.pointsCHL || []);
     if (pointsArray.length && pointsArray.indexOf(point) === -1) return status('Точки «' + point + '» нет в списке точек');
-
-    // Очередь нужна при любом экспорте с кругами (основной таймер = простой очереди)
     if (state.laps.length >= 1 && !$(mode + '-queue').value) return status('Заполните «Человек в очереди»');
-
-    // Касса на основном экране обязательна только при обычном экспорте;
-    // при 2+ кругах каждую кассу проверит модалка (confirmExport)
     if (mode === 'zls' && state.laps.length < 2) {
       if (!$(mode + '-kassa').value) return status('Заполните «Номер кассы»');
       if (!checkKassa('zls')) return status('Номер не может быть больше количества работающих касс!');
     }
   }
-
-  if (mode !== 'krs' && state.laps.length >= 2) {
-    openModal();
-    return;
-  }
-
+  if (mode !== 'krs' && state.laps.length >= 2) { openModal(); return; }
   executeExport([], false);
 }
 
-/* ---------- очередь и синхронизация ---------- */
-/* ---------- локальный список манишек ---------- */
-function getLocalBibs() {
-  try { return JSON.parse(localStorage.getItem('local_bibs') || '{}'); } catch (e) { return {}; }
-}
+function getLocalBibs() { try { return JSON.parse(localStorage.getItem('local_bibs') || '{}'); } catch (e) { return {}; } }
 function saveLocalBibs(o) { localStorage.setItem('local_bibs', JSON.stringify(o)); }
-
 function addLocalBib(entry, bib) {
   if (!entry || !bib) return;
   var all = getLocalBibs();
@@ -1403,62 +848,40 @@ function addLocalBib(entry, bib) {
   all[entry] = rec;
   saveLocalBibs(all);
 }
-
-function bibListFor(entry) {
-  var merged = [];
-  var local = getLocalBibs()[entry];
-  var day = nowStr(new Date()).split(' ')[0];
-  if (local && local.day === day) merged = merged.concat(local.list);
-  if (dict.bibs && dict.bibs[entry]) {
-    dict.bibs[entry].forEach(function (b) {
-      if (merged.indexOf(b) === -1) merged.push(b);
-    });
-  }
-  return merged;
-}
-  
 function getQ() { try { return JSON.parse(localStorage.getItem('zamer') || '[]'); } catch (e) { return []; } }
 function saveQ(q) { localStorage.setItem('zamer', JSON.stringify(q)); }
 var syncing = false;
-
 function sync() {
   if (syncing || dict.locked) return;
-  
-  // --- НОВОЕ: Не отправляем, если пароль не введен или устарел ---
   var savedPass = localStorage.getItem('auth_password');
   var currentPass = dict.dailyPassword || '';
   if (currentPass && savedPass !== currentPass) {
-    // Пароль еще не введен или изменился — останавливаем синхронизацию
     status('Введите актуальный пароль для синхронизации');
     return;
   }
-  // ---------------------------------------------------------------  
   syncing = true;
   var rest = [];
   var chain = Promise.resolve();
-  
   getQ().forEach(function (rec) {
     chain = chain.then(function () {
-      return fetch(API, { 
-        method: 'POST', 
+      return fetch(API, {
+        method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify( Object.assign({}, rec, { token: API_TOKEN, pass: savedPass }) )
+        body: JSON.stringify(Object.assign({}, rec, { token: API_TOKEN, pass: savedPass }))
       })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        if (!j.ok) { 
-          rest.push(rec); 
-          // Если пароль неверный, показываем подсказку
+        if (!j.ok) {
+          rest.push(rec);
           if (j.error && j.error.indexOf('парол') !== -1) {
             localStorage.removeItem('auth_password');
-            checkAuthState(); // Снова показываем экран ввода
+            checkAuthState();
           }
-          status(j.error || 'Ошибка отправки'); 
+          status(j.error || 'Ошибка отправки');
         }
       });
     }).catch(function () { rest.push(rec); });
   });
-
   chain.catch(function () {}).then(function () {
     try {
       saveQ(rest);
@@ -1469,63 +892,42 @@ function sync() {
   });
 }
 
-/* ---------- Виброотклик ---------- */
-function haptic() {
-  if (navigator.vibrate) navigator.vibrate(30);
-}
+function haptic() { if (navigator.vibrate) navigator.vibrate(30); }
+document.querySelectorAll('.btn, .tab, .tg').forEach(function(el) { el.addEventListener('click', haptic); });
 
-document.querySelectorAll('.btn, .tab, .tg').forEach(function(el) {
-  el.addEventListener('click', haptic);
-});
-  
-/* ---------- справочники и блокировка ---------- */
 document.addEventListener('click', function(e) {
-  // Если кликнули не по полю ввода и не по самому списку — закрываем все списки
   if (!e.target.closest('input') && !e.target.closest('.suggest')) {
-    document.querySelectorAll('.suggest').forEach(function(el) {
-      el.style.display = 'none';
-    });
+    document.querySelectorAll('.suggest').forEach(function(el) { el.style.display = 'none'; });
   }
 });
 
-let modalData = []; // Временное хранилище для данных из модалки
-
+let modalData = [];
 function openModal() {
   $('modalError').textContent = '';
   var state = states[mode];
-  var point = $(mode + '-point').value;
   var content = $('modalContent');
   content.innerHTML = '';
-  content.scrollTop = 0;            // ← сброс прокрутки контента
-  $('exportModal').scrollTop = 0;   // ← на случай, если сама модалка прокрутилась
+  content.scrollTop = 0;
+  $('exportModal').scrollTop = 0;
   modalData = [];
-
-  // Проходим по всем кругам (кроме последнего, его заполним данными с формы)
   for (let i = 0; i < state.laps.length; i++) {
     let lap = state.laps[i];
     let isLast = (i === state.laps.length - 1);
-    
-    // Берем данные из основной формы ТОЛЬКО для последнего круга
     let kassa = isLast && mode === 'zls' ? $(mode + '-kassa').value : '';
     let note = isLast ? $(mode + '-noteKt').value : '';
     let isPrint = isLast ? $(mode + '-chkPrint').classList.contains('on') : false;
     let isIssue = isLast ? $(mode + '-chkIssue').classList.contains('on') : false;
-
     modalData.push({ kassa: kassa, note: note, print: isPrint, issue: isIssue });
-
-    let lapMs = lap.end ? getLapDurationMs(lap) : 0; // Вместо lap.end - lap.start
+    let lapMs = lap.end ? getLapDurationMs(lap) : 0;
     let block = document.createElement('div');
     block.className = 'modal-lap-block';
     block.innerHTML = `
       <div class="modal-lap-header">
-        <!-- Левая часть: Круг + время таймера. Правая: время старта -->
         <span>Круг ${i + 1} &nbsp;&nbsp; ${fmtLap(lapMs)}</span>
         <span>${lap.startLocal.split(' ')[1]}</span>
       </div>
       <div class="modal-lap-inputs">
-        ${mode === 'zls' ? `
-          <input type="number" id="modal-kassa-${i}" placeholder="№ Кассы" value="${kassa}" oninput="modalData[${i}].kassa = this.value">
-        ` : '<div></div>'}
+        ${mode === 'zls' ? `<input type="number" id="modal-kassa-${i}" placeholder="№ Кассы" value="${kassa}" oninput="modalData[${i}].kassa = this.value">` : '<div></div>'}
         <div class="toggles" style="height: 36px; padding: 2px;">
           <button class="tg modal-tg ${mode}" id="modal-print-${i}" onclick="toggleModalPrint(${i})">Печать</button>
           <button class="tg modal-tg ${mode}" id="modal-issue-${i}" onclick="toggleModalIssue(${i})">Выдача</button>
@@ -1534,30 +936,24 @@ function openModal() {
       <input type="text" id="modal-note-${i}" placeholder="Примечание" value="${note.replace(/"/g, '&quot;')}" oninput="modalData[${i}].note = this.value">
     `;
     content.appendChild(block);
-
-    // Восстанавливаем визуальное состояние тоглов
     if (isPrint) $(`modal-print-${i}`).classList.add('on');
     if (isIssue) {
       $(`modal-issue-${i}`).classList.add('on');
-      $(`modal-print-${i}`).classList.add('on'); // Выдача не бывает без печати
+      $(`modal-print-${i}`).classList.add('on');
     }
   }
-
   $('modalOverlay').classList.add('active');
   $('exportModal').classList.add('active');
-
-  requestAnimationFrame(function() {  // Повторный сброс после рендера — гарантия, что iOS не восстановит старый scrollTop
+  requestAnimationFrame(function() {
     content.scrollTop = 0;
     $('exportModal').scrollTop = 0;
   });
 }
-
 function closeModal() {
   $('modalOverlay').classList.remove('active');
   $('exportModal').classList.remove('active');
   $('modalContent').scrollTop = 0;
 }
-
 function toggleModalPrint(i) {
   var pr = $(`modal-print-${i}`);
   var is = $(`modal-issue-${i}`);
@@ -1565,7 +961,6 @@ function toggleModalPrint(i) {
   if (!pr.classList.contains('on')) { is.classList.remove('on'); modalData[i].issue = false; }
   modalData[i].print = pr.classList.contains('on');
 }
-
 function toggleModalIssue(i) {
   var pr = $(`modal-print-${i}`);
   var is = $(`modal-issue-${i}`);
@@ -1573,7 +968,6 @@ function toggleModalIssue(i) {
   is.classList.toggle('on');
   modalData[i].issue = is.classList.contains('on');
 }
-
 function confirmExport() {
   if (mode === 'zls') {
     for (let i = 0; i < modalData.length; i++) {
@@ -1591,122 +985,75 @@ function confirmExport() {
 function executeExport(modalLaps, isMultiLap) {
   var state = states[mode];
   var rec;
-
-  // --- 1. Проверка пароля перед экспортом ---
   var savedPass = localStorage.getItem('auth_password');
   if (dict.dailyPassword && savedPass !== dict.dailyPassword) {
-    checkAuthState(); // Показываем экран ввода
+    checkAuthState();
     return status('Сначала введите актуальный пароль');
   }
-  
-  // --- 2. Экспорт для вкладки КРС ---
   if (mode === 'krs') {
     var entry = $('entry').value, bib = $('bib').value;
     var kontur = sel('kontur'), osmotr = sel('osmotr');
-    
     if (!entry) return status('Заполните «Номер входной»');
     if (!dict.inputs || dict.inputs.indexOf(entry) === -1) return status('Номер «' + entry + '» отсутствует в списке входных');
     if (!bib) return status('Заполните «Номер манишки»');
     if (!kontur) return status('Выберите тип контура');
     if (!osmotr) return status('Выберите тип осмотра');
-    
-    // Считаем главное время с учетом пауз
     var mainSec = parseFloat((getMainDurationMs(state) / 1000).toFixed(2));
-    
-    rec = { mode: 'krs', entry: entry, kontur: kontur, osmotr: osmotr, bib: bib,
-            durSec: mainSec, note: $('noteK').value, startLocal: state.startLocal };
-            
+    rec = { mode: 'krs', entry: entry, kontur: kontur, osmotr: osmotr, bib: bib, durSec: mainSec, note: $('noteK').value, startLocal: state.startLocal };
     var q = getQ(); q.push(rec); saveQ(q);
     addLocalBib(entry, bib);
-    
   } else {
-    // --- 3. Экспорт для ЗЛС и ЧЛ (с кругами) ---
     if (isMultiLap && state.laps.length >= 2) {
       var q = getQ();
-      
-      // Экспортируем все круги, КРОМЕ последнего
       for (let i = 0; i < state.laps.length - 1; i++) {
         let lap = state.laps[i];
         let m = modalLaps[i];
-        let lapSec = Math.round(getLapDurationMs(lap) / 1000); // <-- Учитываем паузы
-        
+        let lapSec = Math.round(getLapDurationMs(lap) / 1000);
         q.push({
-          mode: 'katering',
-          is_lap_only: true,
-          point: $(mode + '-point').value, 
-          kassa: m.kassa || null,
-          print: m.print, 
-          issue: m.issue, 
-          note: m.note,
-          lapLocal: lap.startLocal, 
-          lapSec: lapSec
+          mode: 'katering', is_lap_only: true,
+          point: $(mode + '-point').value, kassa: m.kassa || null,
+          print: m.print, issue: m.issue, note: m.note,
+          lapLocal: lap.startLocal, lapSec: lapSec
         });
       }
-      
-      // Экспортируем последний круг (полный замер)
       let lastLap = state.laps[state.laps.length - 1];
       let lastM = modalLaps[modalLaps.length - 1];
       let lastLapSec = Math.round(getLapDurationMs(lastLap) / 1000);
       let mainSec = Math.round(getMainDurationMs(state) / 1000);
-      
       var lastKassa = mode === 'zls' ? lastM.kassa : null;
       var lastKassCount = mode === 'zls' ? ($(mode + '-kassCount').value || null) : null;
-      
       q.push({
-        mode: 'katering',
-        is_lap_only: false,
-        point: $(mode + '-point').value, 
-        kassa: lastKassa,
-        kassCount: lastKassCount, 
-        staff: $(mode + '-staff').value || null, 
-        queue: $(mode + '-queue').value || null,
-        print: lastM.print, 
-        issue: lastM.issue, 
-        note: lastM.note,
-        hadLap: true, 
-        startLocal: state.startLocal, 
-        lapLocal: lastLap.startLocal,
-        mainSec: mainSec, 
-        lapSec: lastLapSec
+        mode: 'katering', is_lap_only: false,
+        point: $(mode + '-point').value, kassa: lastKassa,
+        kassCount: lastKassCount, staff: $(mode + '-staff').value || null, queue: $(mode + '-queue').value || null,
+        print: lastM.print, issue: lastM.issue, note: lastM.note,
+        hadLap: true, startLocal: state.startLocal, lapLocal: lastLap.startLocal,
+        mainSec: mainSec, lapSec: lastLapSec
       });
       saveQ(q);
-      
     } else {
-      // --- 4. Обычный экспорт (0 или 1 круг) ---
       var hadLap = state.laps.length > 0;
       var lapSec = hadLap ? Math.round(getLapDurationMs(state.laps[0]) / 1000) : null;
       var lapLocal = hadLap ? state.laps[0].startLocal : null;
       var mainSec = Math.round(getMainDurationMs(state) / 1000);
-      
       var kassa = mode === 'zls' ? $(mode + '-kassa').value : null;
       var kassCount = mode === 'zls' ? $(mode + '-kassCount').value : null;
-      
-      rec = { mode: 'katering',
-              point: $(mode + '-point').value, 
-              kassa: kassa,
-              kassCount: kassCount || null, 
-              staff: $(mode + '-staff').value || null, 
-              queue: $(mode + '-queue').value || null,
-              print: $(mode + '-chkPrint').classList.contains('on'), 
-              issue: $(mode + '-chkIssue').classList.contains('on'),
-              note: $(mode + '-noteKt').value, 
-              hadLap: hadLap, 
-              startLocal: state.startLocal, 
-              lapLocal: lapLocal,
-              mainSec: mainSec, 
-              lapSec: lapSec };
-              
+      rec = {
+        mode: 'katering', point: $(mode + '-point').value, kassa: kassa, kassCount: kassCount || null,
+        staff: $(mode + '-staff').value || null, queue: $(mode + '-queue').value || null,
+        print: $(mode + '-chkPrint').classList.contains('on'), issue: $(mode + '-chkIssue').classList.contains('on'),
+        note: $(mode + '-noteKt').value, hadLap: hadLap, startLocal: state.startLocal, lapLocal: lapLocal,
+        mainSec: mainSec, lapSec: lapSec
+      };
       var q = getQ(); q.push(rec); saveQ(q);
     }
   }
-  
   resetAll(true, mode);
   status('Отправка…');
   sync();
 }
-  
+
 function loadDict() {
-  // 1. Сразу берем данные из кэша телефона
   try {
     var cached = localStorage.getItem('cached_dict');
     if (cached) {
@@ -1715,57 +1062,177 @@ function loadDict() {
       checkAuthState();
     }
   } catch(e) {}
-
-  // 2. Тихонько обновляем данные с сервера
-  fetch(API + '?token=' + API_TOKEN, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-    // ПРОВЕРКА НА ОШИБКУ ДОСТУПА:
-    if (j.error === 'Unauthorized') {
-      status('Ошибка доступа: неверный токен!');
-      return;
-    }
-    
-    dict = j;
-    localStorage.setItem('cached_dict', JSON.stringify(j)); 
-    $('lockBar').style.display = dict.locked ? 'block' : 'none';
-    
-    checkAuthState();  // ПРОВЕРЯЕМ ПАРОЛЬ
-
-    // Если админ заблокировал внесение — чистим сохраненные поля и пароль
-    if (dict.locked) {
-      sessionStorage.removeItem('saved_entry');
-      sessionStorage.removeItem('saved_point_zls');
-      sessionStorage.removeItem('saved_point_chl');
-      localStorage.removeItem('local_bibs');
-      localStorage.removeItem('auth_password'); // СТИРАЕМ ПАРОЛЬ
-      $('entry').value = '';
-      $('zls-point').value = '';
-      $('chl-point').value = '';
-    }
-  }).catch(function () {});
+  fetch(API + '?token=' + API_TOKEN, { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j.error === 'Unauthorized') { status('Ошибка доступа: неверный токен!'); return; }
+      dict = j;
+      localStorage.setItem('cached_dict', JSON.stringify(j));
+      $('lockBar').style.display = dict.locked ? 'block' : 'none';
+      checkAuthState();
+      if (dict.locked) {
+        sessionStorage.removeItem('saved_entry');
+        sessionStorage.removeItem('saved_point_zls');
+        sessionStorage.removeItem('saved_point_chl');
+        localStorage.removeItem('local_bibs');
+        localStorage.removeItem('auth_password');
+        $('entry').value = ''; $('zls-point').value = ''; $('chl-point').value = '';
+      }
+    }).catch(function () {});
 }
 
-// Новая функция для проверки авторизации
 function checkAuthState() {
-  if (dict.locked) {
-    // Если внесение заблокировано, просто показываем красную плашку, пароль не спрашиваем
-    $('authOverlay').style.display = 'none';
-    return;
-  }
-  
-  // Если есть пароль на сервере, проверяем его
+  if (dict.locked) { $('authOverlay').style.display = 'none'; return; }
   if (dict.dailyPassword) {
     var saved = localStorage.getItem('auth_password');
-    if (saved !== dict.dailyPassword) {
-      $('authOverlay').style.display = 'flex'; // Показываем экран ввода
-    } else {
-      $('authOverlay').style.display = 'none'; // Прячем
-    }
+    if (saved !== dict.dailyPassword) $('authOverlay').style.display = 'flex';
+    else $('authOverlay').style.display = 'none';
   } else {
-    // Если админ забыл сгенерировать пароль, не блокируем работу
-    $('authOverlay').style.display = 'none'; 
+    $('authOverlay').style.display = 'none';
   }
 }
 
+/* ---------- АДМИН-МЕНЮ ---------- */
+function showAdminLogin() {
+  $('adminAuthOverlay').style.display = 'flex';
+  $('adminPasswordInput').value = '';
+  $('adminAuthError').style.display = 'none';
+  $('adminPasswordInput').focus();
+}
+function checkAdminPassword() {
+  var input = $('adminPasswordInput').value.trim();
+  if (input === '16082017') {
+    $('adminAuthOverlay').style.display = 'none';
+    sessionStorage.setItem('adminLoggedIn', 'true');
+    $('tabAdmin').style.display = 'block';
+    switchMode('admin');
+    loadAdminData();
+  } else {
+    $('adminAuthError').style.display = 'block';
+  }
+}
+function loadAdminData() {
+  if (sessionStorage.getItem('adminLoggedIn') !== 'true') return;
+  fetch(API + '?token=' + API_TOKEN + '&admin=1&adminPass=16082017', { cache: 'no-store' })
+    .then(r => r.json())
+    .then(j => {
+      if (j.error) { status('Ошибка загрузки админ-данных'); return; }
+      if (j.adminStatus) $('adminStatusDisplay').textContent = j.adminStatus;
+      if (j.adminPassword) $('adminPasswordDisplay').textContent = j.adminPassword;
+    })
+    .catch(() => { status('Ошибка сети при загрузке админ-данных'); });
+}
+function setAdminStatus(newStatus) {
+  if (sessionStorage.getItem('adminLoggedIn') !== 'true') return;
+  fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ token: API_TOKEN, mode: 'admin', action: 'setStatus', status: newStatus, adminPass: '16082017' })
+  })
+  .then(r => r.json())
+  .then(j => {
+    if (j.ok) {
+      $('adminStatusDisplay').textContent = j.status;
+      $('adminPasswordDisplay').textContent = j.password;
+      dict.locked = (j.status === 'ЗАБЛОКИРОВАНО');
+      dict.dailyPassword = j.password;
+      $('lockBar').style.display = dict.locked ? 'block' : 'none';
+    } else {
+      status('Ошибка: ' + (j.error || 'неизвестно'));
+    }
+  })
+  .catch(() => { status('Ошибка сети при смене статуса'); });
+}
+
+/* ---------- Долгое нажатие на «ВОЙТИ» (5 сек, пустое поле) ---------- */
+var authLongPressTimer = null;
+var authLongPressTriggered = false;
+
+function startAuthLongPress(e) {
+  if (e) e.preventDefault();
+  if ($('authPasswordInput').value.trim() !== '') return; // только при пустом поле
+  authLongPressTriggered = false;
+  authLongPressTimer = setTimeout(function () {
+    authLongPressTriggered = true;
+    showAdminLogin();
+    if (navigator.vibrate) navigator.vibrate(50);
+  }, 5000);
+}
+
+function endAuthLongPress() {
+  if (authLongPressTimer) {
+    clearTimeout(authLongPressTimer);
+    authLongPressTimer = null;
+  }
+}
+
+function handleAuthClick(e) {
+  if (authLongPressTriggered) {
+    authLongPressTriggered = false;
+    if (e) e.preventDefault();
+    return;
+  }
+  checkAuthPassword();
+}
+
+/* ---------- Долгое нажатие СТАРТ + КРУГ (5 сек) ---------- */
+var startPressed = false, lapPressed = false;
+var startLapTimer = null;
+var startLapTriggered = false;
+
+function checkBothPressed() {
+  if (startPressed && lapPressed) {
+    if (!startLapTimer) {
+      startLapTimer = setTimeout(function () {
+        startLapTriggered = true;
+        showAdminLogin();
+        if (navigator.vibrate) navigator.vibrate(50);
+        startLapTimer = null;
+        startPressed = false;
+        lapPressed = false;
+      }, 5000);
+    }
+  } else {
+    if (startLapTimer) {
+      clearTimeout(startLapTimer);
+      startLapTimer = null;
+    }
+  }
+}
+function initLongPress() {
+  var bStart = $('bStart');
+  var bLap = $('bLap');
+  ['touchstart', 'mousedown'].forEach(function(evt) {
+    bStart.addEventListener(evt, function(e) {
+      if (evt === 'mousedown') e.preventDefault();
+      startPressed = true;
+      checkBothPressed();
+    });
+    bLap.addEventListener(evt, function(e) {
+      if (evt === 'mousedown') e.preventDefault();
+      lapPressed = true;
+      checkBothPressed();
+    });
+  });
+  ['touchend', 'mouseup', 'touchcancel', 'mouseleave'].forEach(function(evt) {
+    bStart.addEventListener(evt, function() { startPressed = false; checkBothPressed(); });
+    bLap.addEventListener(evt, function() { lapPressed = false; checkBothPressed(); });
+  });
+}
+
+// Блокировка обычного клика СТАРТ/КРУГ после долгого нажатия
+var originalStart = start;
+start = function() {
+  if (startLapTriggered) { startLapTriggered = false; return; }
+  originalStart();
+};
+var originalLap = lap;
+lap = function() {
+  if (startLapTriggered) { startLapTriggered = false; return; }
+  originalLap();
+};
+
+/* ---------- Инициализация ---------- */
 window.addEventListener('online', sync);
 setInterval(sync, 30000);
 setInterval(loadDict, 60000);
@@ -1773,13 +1240,18 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-work
 loadDict();
 setDisplays();
 
-// Восстанавливаем сохраненные поля при открытии приложения
 var sEntry = sessionStorage.getItem('saved_entry');
 if (sEntry) $('entry').value = sEntry;
 var sZls = sessionStorage.getItem('saved_point_zls');
 if (sZls) $('zls-point').value = sZls;
 var sChl = sessionStorage.getItem('saved_point_chl');
 if (sChl) $('chl-point').value = sChl;
+
+if (sessionStorage.getItem('adminLoggedIn') === 'true') {
+  $('tabAdmin').style.display = 'block';
+}
+
+initLongPress();
 
 function checkAuthPassword() {
   $('authError').style.display = 'none';
@@ -1788,12 +1260,11 @@ function checkAuthPassword() {
     localStorage.setItem('auth_password', input);
     $('authOverlay').style.display = 'none';
     $('authError').style.display = 'none';
-    sync(); // сразу отправляем то, что ждало в очереди
+    sync();
   } else {
     $('authError').style.display = 'block';
   }
 }
-  
 </script>
 </body>
 </html>
