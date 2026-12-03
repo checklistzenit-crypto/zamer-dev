@@ -553,6 +553,7 @@ function switchMode(m) {
     $('lapsContainer').style.display = 'grid';
     document.querySelector('.btns').style.display = 'grid';
     $(m + 'Fields').style.display = 'block';
+    checkAuthState(); // вернулись из админки — проверяем пароль оператора
   }
   $('tabKrs').classList.toggle('on', m === 'krs');
   $('tabZls').classList.toggle('on', m === 'zls');
@@ -1082,6 +1083,7 @@ function loadDict() {
 }
 
 function checkAuthState() {
+  if (mode === 'admin') return; // в админ-меню экран оператора не показываем
   if (dict.locked) { $('authOverlay').style.display = 'none'; return; }
   if (dict.dailyPassword) {
     var saved = localStorage.getItem('auth_password');
@@ -1094,11 +1096,13 @@ function checkAuthState() {
 
 /* ---------- АДМИН-МЕНЮ ---------- */
 function showAdminLogin() {
+  $('authOverlay').style.display = 'none'; // прячем экран оператора, он был под админ-окном
   $('adminAuthOverlay').style.display = 'flex';
   $('adminPasswordInput').value = '';
   $('adminAuthError').style.display = 'none';
   $('adminPasswordInput').focus();
 }
+
 function checkAdminPassword() {
   var input = $('adminPasswordInput').value.trim();
   if (input === '16082017') {
